@@ -9,9 +9,9 @@ st.set_page_config(
 )
 
 CSV = "dataset_cuaca_bmkg_seluruh_wilayah_indonesia.csv"
-PALET = ["#22D3EE", "#F59E0B", "#A78BFA", "#34D399", "#F87171",
-         "#60A5FA", "#FBBF24", "#F472B6", "#2DD4BF"]
-px.defaults.template = "plotly_dark"
+PALET = ["#1565C0", "#F57C00", "#2E7D32", "#8E24AA", "#C62828",
+         "#00838F", "#F9A825", "#5D4037", "#546E7A"]
+px.defaults.template = "plotly_white"
 px.defaults.color_discrete_sequence = PALET
 
 # ---------------- GAYA (CSS) ----------------
@@ -20,22 +20,24 @@ st.markdown(
 <style>
 #MainMenu, footer {visibility: hidden;}
 header[data-testid="stHeader"] {background: transparent;}
+.stApp {background: #F4F7FB;}
 .block-container {padding-top: 1.4rem; max-width: 1500px;}
 .hero {
-    background: linear-gradient(120deg, #0e7490 0%, #1e3a8a 55%, #4c1d95 100%);
-    border-radius: 20px; padding: 26px 32px; margin-bottom: 18px;
+    background: linear-gradient(110deg, #0B3C8C 0%, #1565C0 55%, #29A5E8 100%);
+    border-radius: 14px; padding: 26px 32px; margin-bottom: 18px;
+    border-bottom: 5px solid #F9A825;
 }
 .hero h1 {font-size: 2.1rem; margin: 0; color: #fff; letter-spacing: .5px;}
-.hero p {margin: 6px 0 0; color: #d6ebff; font-size: .98rem;}
+.hero p {margin: 6px 0 0; color: #E3F0FF; font-size: .98rem;}
 .kpi {
-    background: #131C31; border: 1px solid #22304d; border-left: 5px solid var(--accent);
-    border-radius: 14px; padding: 14px 18px;
+    background: #FFFFFF; border: 1px solid #D5DFEC; border-left: 5px solid var(--accent);
+    border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(11,60,140,.08);
 }
-.kpi span {display: block; font-size: .75rem; color: #8da2c0;
+.kpi span {display: block; font-size: .75rem; color: #5B6B82;
            text-transform: uppercase; letter-spacing: .08em;}
-.kpi b {font-size: 1.9rem; color: #ffffff;}
-.kpi small {color: #8da2c0; margin-left: 6px;}
-.panel-title {font-size: 1.05rem; font-weight: 700; color: #22D3EE; margin-bottom: 4px;}
+.kpi b {font-size: 1.9rem; color: #0B2A55;}
+.kpi small {color: #5B6B82; margin-left: 6px;}
+.panel-title {font-size: 1.05rem; font-weight: 700; color: #0B3C8C; margin-bottom: 4px;}
 .stTabs [data-baseweb="tab"] {font-weight: 600;}
 </style>
 """,
@@ -72,6 +74,7 @@ def pie_ringkas(seri, judul, top=8):
     data.columns = ["kategori", "jumlah"]
     fig = px.pie(data, names="kategori", values="jumlah", hole=0.45, title=judul)
     fig.update_traces(textposition="inside", textinfo="percent")
+    fig.update_layout(uniformtext_minsize=10, uniformtext_mode="hide")  # sembunyikan label yang tidak muat
     return fig
 
 
@@ -154,9 +157,9 @@ with utama:
 
     k = st.columns(4)
     k[0].markdown(kartu("Suhu rata-rata", f"{d['suhu_c'].mean():.1f}", "°C", "#F59E0B"), unsafe_allow_html=True)
-    k[1].markdown(kartu("Kelembapan", f"{d['kelembapan_persen'].mean():.1f}", "%", "#22D3EE"), unsafe_allow_html=True)
-    k[2].markdown(kartu("Angin rata-rata", f"{d['kec_angin_kmj'].mean():.1f}", "km/j", "#A78BFA"), unsafe_allow_html=True)
-    k[3].markdown(kartu("Lokasi (desa)", f"{d['kode_adm4'].nunique():,}", "titik", "#34D399"), unsafe_allow_html=True)
+    k[1].markdown(kartu("Kelembapan", f"{d['kelembapan_persen'].mean():.1f}", "%", "#1565C0"), unsafe_allow_html=True)
+    k[2].markdown(kartu("Angin rata-rata", f"{d['kec_angin_kmj'].mean():.1f}", "km/j", "#8E24AA"), unsafe_allow_html=True)
+    k[3].markdown(kartu("Lokasi (desa)", f"{d['kode_adm4'].nunique():,}", "titik", "#2E7D32"), unsafe_allow_html=True)
     st.write("")
 
     t1, t2, t3, t4 = st.tabs(["Kondisi cuaca", "Suhu & angin", "Peta sebaran", "Tabulasi statistik"])
@@ -221,7 +224,7 @@ with utama:
             angin = d["arah_angin"].value_counts().reindex(arah, fill_value=0).reset_index()
             angin.columns = ["arah_angin", "jumlah"]
             fig = px.bar_polar(angin, r="jumlah", theta="arah_angin", color="jumlah",
-                               color_continuous_scale="Teal", title="Grafik 8 - Wind Rose (Mawar Angin): Arah Angin")
+                               color_continuous_scale="Blues", title="Grafik 8 - Wind Rose (Mawar Angin): Arah Angin")
             fig.update_coloraxes(showscale=False)
             tampil(fig, 340)
             st.caption("Cara baca: tiap batang menunjuk satu arah mata angin; makin panjang, makin sering angin dari arah itu.")
@@ -240,11 +243,11 @@ with utama:
         if warna == "suhu":
             fig = px.scatter_map(lokasi, lat="lat", lon="lon", color="suhu", color_continuous_scale="Turbo",
                                  hover_name="desa", hover_data=["kotkab", "provinsi", "cuaca"],
-                                 zoom=3.6, height=600, map_style="carto-darkmatter")
+                                 zoom=3.6, height=600, map_style="carto-positron")
         else:
             fig = px.scatter_map(lokasi, lat="lat", lon="lon", color="cuaca",
                                  hover_name="desa", hover_data=["kotkab", "provinsi", "suhu"],
-                                 zoom=3.6, height=600, map_style="carto-darkmatter")
+                                 zoom=3.6, height=600, map_style="carto-positron")
         fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", margin=dict(l=0, r=0, t=0, b=0))
         st.plotly_chart(fig, width="stretch")
 
