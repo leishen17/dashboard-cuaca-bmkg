@@ -275,3 +275,14 @@ with utama:
                 Suhu=("suhu_c", "mean"), Kelembapan=("kelembapan_persen", "mean"), Angin=("kec_angin_kmj", "mean"),
             ).round(2).reset_index()
             st.dataframe(prov_tab, width="stretch", hide_index=True)
+
+        st.markdown("**Tabel 4 - Statistik Deskriptif Variabel Kategorik (setara describe(include='object') di modul 7.3)**")
+        kat = {"provinsi": "Provinsi", "kotkab": "Kota/Kabupaten", "kecamatan": "Kecamatan",
+               "desa": "Desa/Kelurahan", "cuaca": "Jenis cuaca", "arah_angin": "Arah angin"}
+        baris = []
+        for col, nama in kat.items():
+            vc = d[col].value_counts()
+            baris.append({"Variabel": nama, "Count": int(d[col].count()), "Unique": int(d[col].nunique()),
+                          "Top (paling sering)": vc.index[0], "Freq": int(vc.iloc[0])})
+        st.dataframe(pd.DataFrame(baris), width="stretch", hide_index=True)
+        st.caption("Cara baca: Count = jumlah data, Unique = jumlah kategori berbeda, Top = kategori paling sering, Freq = berapa kali Top muncul.")
