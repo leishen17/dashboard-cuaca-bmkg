@@ -177,12 +177,19 @@ with utama:
             tampil(pie_ringkas(sub["provinsi"],
                                f"Grafik 2 - Pie Chart (Diagram Lingkaran): {n_prov} Provinsi Teratas untuk Cuaca {pilih_cuaca}", top=n_prov), 340)
             st.caption("Cara baca: rincian Grafik 1; irisan = provinsi dengan cuaca terpilih terbanyak, sisanya digabung 'Lainnya'.")
-        tren = d.groupby(["waktu_lokal", "cuaca"]).size().reset_index(name="jumlah")
-        fig = px.area(tren, x="waktu_lokal", y="jumlah", color="cuaca",
-                      title="Grafik 3 - Area Chart (Grafik Area Bertumpuk): Komposisi Cuaca per Waktu",
-                      labels={"waktu_lokal": "Waktu", "jumlah": "Jumlah data"})
-        tampil(fig, 330)
-        st.caption("Cara baca: sumbu X waktu, sumbu Y jumlah data; tiap warna = satu jenis cuaca yang ditumpuk.")
+        # Grafik 3: line graph dengan beberapa garis (modul 7.1.3), 4 cuaca terbanyak + "Lainnya"
+        top4 = d["cuaca"].value_counts().head(4).index
+        grup = d.assign(kelompok=d["cuaca"].where(d["cuaca"].isin(top4), "Lainnya"),
+                        jam=d["waktu_lokal"].dt.hour)
+        tren = grup.groupby(["jam", "kelompok"]).size().reset_index(name="jumlah")
+        tren["persen"] = tren["jumlah"] / tren.groupby("jam")["jumlah"].transform("sum") * 100
+        fig = px.line(tren, x="jam", y="persen", color="kelompok", markers=True,
+                      title="Grafik 3 - Line Chart Multi-Garis (Grafik Garis): Persentase Jenis Cuaca per Jam Lokal",
+                      labels={"jam": "Jam lokal (0-23)", "persen": "Persentase data (%)", "kelompok": "Jenis cuaca"})
+        fig.update_xaxes(dtick=2)
+        tampil(fig, 360)
+        st.caption("Cara baca: tiap garis = satu jenis cuaca; sumbu X jam lokal, sumbu Y persentase data pada jam itu "
+                   "(gabungan 7 sampai 9 Desember), jadi tidak terpengaruh perbedaan jumlah data per jam.")
 
     # ----- TAB 2: SUHU & ANGIN -----
     with t2:
