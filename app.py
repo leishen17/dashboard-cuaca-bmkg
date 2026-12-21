@@ -165,18 +165,21 @@ with utama:
     with t1:
         c1, c2 = st.columns(2)
         with c1:
-            tampil(pie_ringkas(d["cuaca"], "Grafik 1 - Pie: Proporsi Jenis Cuaca"))
+            tampil(pie_ringkas(d["cuaca"], "Grafik 1 - Pie Chart (Diagram Lingkaran): Proporsi Jenis Cuaca"))
+            st.caption("Cara baca: tiap irisan = satu jenis cuaca; makin besar irisan, makin sering cuaca itu muncul.")
         with c2:
             pilih_cuaca = st.selectbox("Rincian Grafik 2: pilih jenis cuaca", sorted(d["cuaca"].unique()))
             n_prov = st.slider("Jumlah provinsi teratas yang ditampilkan", 3, 8, 5)
             sub = d[d["cuaca"] == pilih_cuaca]
             tampil(pie_ringkas(sub["provinsi"],
-                               f"Grafik 2 - Pie: {n_prov} Provinsi Teratas untuk Cuaca {pilih_cuaca}", top=n_prov), 340)
+                               f"Grafik 2 - Pie Chart (Diagram Lingkaran): {n_prov} Provinsi Teratas untuk Cuaca {pilih_cuaca}", top=n_prov), 340)
+            st.caption("Cara baca: rincian Grafik 1; irisan = provinsi dengan cuaca terpilih terbanyak, sisanya digabung 'Lainnya'.")
         tren = d.groupby(["waktu_lokal", "cuaca"]).size().reset_index(name="jumlah")
         fig = px.area(tren, x="waktu_lokal", y="jumlah", color="cuaca",
-                      title="Grafik 3 - Area: Komposisi Cuaca per Waktu",
+                      title="Grafik 3 - Area Chart (Grafik Area Bertumpuk): Komposisi Cuaca per Waktu",
                       labels={"waktu_lokal": "Waktu", "jumlah": "Jumlah data"})
         tampil(fig, 330)
+        st.caption("Cara baca: sumbu X waktu, sumbu Y jumlah data; tiap warna = satu jenis cuaca yang ditumpuk.")
 
     # ----- TAB 2: SUHU & ANGIN -----
     with t2:
@@ -184,43 +187,49 @@ with utama:
         with c1:
             bar = d.groupby("provinsi", as_index=False)["suhu_c"].mean().sort_values("suhu_c", ascending=False)
             fig = px.bar(bar, x="provinsi", y="suhu_c", color="suhu_c", color_continuous_scale="Sunsetdark",
-                         title="Grafik 4 - Bar: Rata-rata Suhu per Provinsi",
+                         title="Grafik 4 - Bar Chart (Diagram Batang): Rata-rata Suhu per Provinsi",
                          labels={"suhu_c": "Suhu (°C)", "provinsi": "Provinsi"})
             fig.update_coloraxes(showscale=False)
             tampil(fig)
+            st.caption("Cara baca: tiap batang = satu provinsi; makin tinggi batang, makin panas rata-ratanya.")
         with c2:
             pilih_prov = st.selectbox("Rincian Grafik 5: pilih provinsi", sorted(d["provinsi"].unique()))
             sub = d[d["provinsi"] == pilih_prov]
             bar2 = sub.groupby("kotkab", as_index=False)["suhu_c"].mean().sort_values("suhu_c", ascending=False)
             fig = px.bar(bar2, x="kotkab", y="suhu_c",
-                         title=f"Grafik 5 - Bar: Suhu Rata-rata Kota/Kabupaten di {pilih_prov}",
+                         title=f"Grafik 5 - Bar Chart (Diagram Batang): Suhu Rata-rata Kota/Kabupaten di {pilih_prov}",
                          labels={"suhu_c": "Suhu (°C)", "kotkab": "Kota/Kabupaten"})
             tampil(fig, 340)
+            st.caption("Cara baca: rincian Grafik 4; tiap batang = satu kota/kabupaten di provinsi yang dipilih.")
 
         urut = d.groupby("provinsi")["suhu_c"].median().sort_values().index.tolist()
         fig = px.box(d, x="provinsi", y="suhu_c", category_orders={"provinsi": urut},
-                     title="Grafik 6 - Boxplot: Sebaran Suhu per Provinsi (urut median)",
+                     title="Grafik 6 - Boxplot (Diagram Kotak-Garis): Sebaran Suhu per Provinsi (urut median)",
                      labels={"suhu_c": "Suhu (°C)", "provinsi": "Provinsi"})
         tampil(fig, 400)
+        st.caption("Cara baca: garis tengah kotak = median; kotak = Q1 sampai Q3 (50% data tengah); kumis = rentang wajar; titik = nilai ekstrem.")
 
         c3, c4 = st.columns(2)
         with c3:
             tren = d.groupby("waktu_lokal", as_index=False)["suhu_c"].mean()
-            fig = px.line(tren, x="waktu_lokal", y="suhu_c", title="Grafik 7 - Line: Tren Suhu Rata-rata per Waktu",
+            fig = px.line(tren, x="waktu_lokal", y="suhu_c", title="Grafik 7 - Line Chart (Grafik Garis): Tren Suhu Rata-rata per Waktu",
                           labels={"suhu_c": "Suhu (°C)", "waktu_lokal": "Waktu"})
             tampil(fig, 340)
+            st.caption("Cara baca: sumbu X waktu, sumbu Y rata-rata suhu; naik turunnya garis = siklus siang-malam.")
         with c4:
             arah = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
             angin = d["arah_angin"].value_counts().reindex(arah, fill_value=0).reset_index()
             angin.columns = ["arah_angin", "jumlah"]
             fig = px.bar_polar(angin, r="jumlah", theta="arah_angin", color="jumlah",
-                               color_continuous_scale="Teal", title="Grafik 8 - Wind Rose: Arah Angin")
+                               color_continuous_scale="Teal", title="Grafik 8 - Wind Rose (Mawar Angin): Arah Angin")
             fig.update_coloraxes(showscale=False)
             tampil(fig, 340)
+            st.caption("Cara baca: tiap batang menunjuk satu arah mata angin; makin panjang, makin sering angin dari arah itu.")
 
     # ----- TAB 3: PETA -----
     with t3:
-        st.markdown("**Peta 1 - Sebaran Lokasi Prakiraan Cuaca (satu titik = satu desa)**")
+        st.markdown("**Peta 1 - Scatter Map (Peta Sebaran Titik): Lokasi Prakiraan Cuaca**")
+        st.caption("Cara baca: satu titik = satu desa/kelurahan; arahkan kursor ke titik untuk melihat detailnya.")
         lokasi = d.groupby("kode_adm4").agg(
             desa=("desa", "first"), kotkab=("kotkab", "first"), provinsi=("provinsi", "first"),
             lat=("lat", "first"), lon=("lon", "first"),
@@ -241,7 +250,7 @@ with utama:
 
     # ----- TAB 4: TABULASI -----
     with t4:
-        st.markdown("**Tabel 1 - Statistik Deskriptif**")
+        st.markdown("**Tabel 1 - Statistik Deskriptif (mean, median, modus, min, Q1, Q3, max, std)**")
         vars_ = {"suhu_c": "Suhu (°C)", "kelembapan_persen": "Kelembapan (%)", "kec_angin_kmj": "Kecepatan angin (km/j)"}
         rows = []
         for col, nama in vars_.items():
@@ -255,13 +264,13 @@ with utama:
 
         a, b = st.columns(2)
         with a:
-            st.markdown("**Tabel 2 - Frekuensi Jenis Cuaca**")
+            st.markdown("**Tabel 2 - Tabel Frekuensi Jenis Cuaca**")
             frek = d["cuaca"].value_counts().reset_index()
             frek.columns = ["Cuaca", "Frekuensi"]
             frek["Persen (%)"] = (frek["Frekuensi"] / frek["Frekuensi"].sum() * 100).round(2)
             st.dataframe(frek, width="stretch", hide_index=True)
         with b:
-            st.markdown("**Tabel 3 - Rata-rata per Provinsi**")
+            st.markdown("**Tabel 3 - Tabel Rata-rata Suhu, Kelembapan, Angin per Provinsi**")
             prov_tab = d.groupby("provinsi").agg(
                 Suhu=("suhu_c", "mean"), Kelembapan=("kelembapan_persen", "mean"), Angin=("kec_angin_kmj", "mean"),
             ).round(2).reset_index()
